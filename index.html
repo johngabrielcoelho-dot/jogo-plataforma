@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a0612">
+<meta name="description" content="Lendas do Reino Perdido — jogo de plataforma 2D para navegador feito com HTML5 Canvas e JavaScript puro.">
+<title>Lendas do Reino Perdido</title>
+<meta name="claude:search" content="Jogo de plataforma 2D em pixel-art vetorial onde o herói Arion atravessa florestas, desertos, montanhas geladas, trevas e um castelo para recuperar o Cristal da Aurora. O jogador corre, pula, escala, ataca e enfrenta cinco chefes, com moedas, gemas, loja de melhorias, conquistas e salvamento automático. Jogo de plataforma estilo aventura clássica com controles de teclado, toque e gamepad.">
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0a0612; }
+  body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+  canvas#game { display: block; position: fixed; left: 0; top: 0; outline: none; touch-action: none; cursor: default; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #ffd86a;
+    font: bold 18px "Trebuchet MS", "Segoe UI", Verdana, sans-serif; letter-spacing: 1px; }
+  #rotate { display: none; position: fixed; left: 0; right: 0; bottom: 18px; text-align: center; color: #d8d0f0; pointer-events: none;
+    font: 14px "Trebuchet MS", "Segoe UI", Verdana, sans-serif; }
+  @media (orientation: portrait) and (max-width: 820px) { #rotate { display: block; } }
+  noscript { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font: 16px sans-serif; text-align: center; padding: 20px; }
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="Lendas do Reino Perdido — área de jogo"></canvas>
+<div id="rotate">↻ Gire o aparelho para a horizontal para jogar melhor</div>
+<div id="loading">Carregando o Reino…</div>
+<noscript>Este jogo precisa de JavaScript ativado para funcionar.</noscript>
+
+<!-- Ordem importa: cada módulo registra-se no namespace global window.LRP -->
+<script src="js/engine.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/save.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/art.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/player.js"></script>
+<script src="js/bosses.js"></script>
+<script src="js/level.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
