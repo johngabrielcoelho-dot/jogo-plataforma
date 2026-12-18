@@ -50,14 +50,60 @@
     };
   }
 
-  function merge(base, src) {
-    if (!src || typeof src !== 'object') return base;
-    for (const k of Object.keys(src)) {
-      const b = base[k], s = src[k];
-      if (b && typeof b === 'object' && !Array.isArray(b) && s && typeof s === 'object' && !Array.isArray(s)) merge(b, s);
-      else if (s !== undefined) base[k] = s;
+  /* ---------- leitura segura do save ----------
+   * O conteúdo do localStorage é tratado como não confiável (pode ter sido
+   * editado à mão ou escrito por outra página da mesma origem, ex.: outro
+   * projeto no mesmo domínio do GitHub Pages). Só copiamos campos que existem
+   * no modelo padrão, com o mesmo tipo e dentro de limites, e nunca chaves
+   * especiais como __proto__ (evita poluição de protótipo). */
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const num = (v, min, max, def) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def);
+  const int = (v, min, max, def) => Math.round(num(v, min, max, def));
+  const bool = (v, def) => (typeof v === 'boolean' ? v : def);
+  const LIMITS = {
+    lives: [0, 99], coins: [0, 9999999], coinLife: [0, 99], bonusHeart: [0, 1],
+    upgrades: { heart: [0, 3], energy: [0, 2], blade: [0, 1] },
+  };
+
+  function sanitize(src) {
+    const d = defaults();
+    if (!isObj(src)) return d;
+    d.started = bool(src.started, d.started);
+    d.finished = bool(src.finished, d.finished);
+    for (const k of ['lives', 'coins', 'coinLife', 'bonusHeart']) d[k] = int(src[k], LIMITS[k][0], LIMITS[k][1], d[k]);
+    d.savedAt = num(src.savedAt, 0, 1e15, 0);
+    if (isObj(src.abilities)) for (const k of Object.keys(d.abilities)) d.abilities[k] = bool(src.abilities[k], false);
+    if (isObj(src.upgrades)) for (const k of Object.keys(d.upgrades)) d.upgrades[k] = int(src.upgrades[k], LIMITS.upgrades[k][0], LIMITS.upgrades[k][1], 0);
+    if (isObj(src.stats)) for (const k of Object.keys(d.stats)) d.stats[k] = num(src.stats[k], 0, 1e12, 0);
+    if (isObj(src.settings)) {
+      const s = src.settings, ds = d.settings;
+      ds.music = num(s.music, 0, 1, ds.music); ds.sfx = num(s.sfx, 0, 1, ds.sfx);
+      ds.shake = bool(s.shake, ds.shake); ds.fps = bool(s.fps, ds.fps);
+      if (['auto', 'on', 'off'].indexOf(s.touch) >= 0) ds.touch = s.touch;
     }
-    return base;
+    const levelIds = (LRP.LEVELS || []).map((l) => l.id);
+    if (typeof src.lastLevel === 'string' && levelIds.indexOf(src.lastLevel) >= 0) d.lastLevel = src.lastLevel;
+    // registros de fases: só ids de fases que existem
+    if (isObj(src.levels)) {
+      for (const id of levelIds) {
+        if (!own(src.levels, id) || !isObj(src.levels[id])) continue;
+        const r = src.levels[id];
+        d.levels[id] = {
+          done: bool(r.done, false),
+          best: int(r.best, 0, 1e9, 0),
+          time: num(r.time, 0, 1e7, 0),
+          grade: ['S', 'A', 'B', 'C'].indexOf(r.grade) >= 0 ? r.grade : '',
+          gems: Array.isArray(r.gems) ? r.gems.filter((g, i, a) => Number.isInteger(g) && g >= 0 && g < 32 && a.indexOf(g) === i).slice(0, 32) : [],
+          chest: bool(r.chest, false),
+        };
+      }
+    }
+    // conquistas: só ids conhecidos
+    if (isObj(src.achievements)) {
+      for (const a of ACH) if (own(src.achievements, a.id)) { const v = num(src.achievements[a.id], 1, 1e15, 0); if (v) d.achievements[a.id] = v; }
+    }
+    return d;
   }
 
   const ACH = [
@@ -85,7 +131,7 @@
       let d = defaults();
       const raw = Store.get(KEY);
       if (raw) {
-        try { d = merge(d, JSON.parse(raw)); } catch (e) { d = defaults(); }
+        try { d = sanitize(JSON.parse(raw)); } catch (e) { d = defaults(); }
       }
       this.data = d;
     },

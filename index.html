@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0a0612">
+<!-- Defesa em profundidade: sem plugins, sem <base> injetado, sem envio de formulários.
+     (script-src não é restringido para o jogo continuar abrindo via file:// em todos os navegadores;
+     o código não usa eval, innerHTML nem carrega nada de fora.) -->
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="description" content="Lendas do Reino Perdido — jogo de plataforma 2D para navegador feito com HTML5 Canvas e JavaScript puro.">
 <title>Lendas do Reino Perdido</title>
 <meta name="claude:search" content="Jogo de plataforma 2D em pixel-art vetorial onde o herói Arion atravessa florestas, desertos, montanhas geladas, trevas e um castelo para recuperar o Cristal da Aurora. O jogador corre, pula, escala, ataca e enfrenta cinco chefes, com moedas, gemas, loja de melhorias, conquistas e salvamento automático. Jogo de plataforma estilo aventura clássica com controles de teclado, toque e gamepad.">
