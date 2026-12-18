@@ -383,7 +383,7 @@
 
     /* ----- seleção de mundos e fases ----- */
     worlds: {
-      enter() { this.world = LRP.LEVELS.find((l) => l.id === Save.continueLevelId()).world; UI.focus = 0; Sound.playMusic('menu'); },
+      enter() { const cur = LRP.getLevel(Save.continueLevelId()); this.world = cur ? cur.world : 0; UI.focus = 0; Sound.playMusic('menu'); },
       items(vw, vh, G) {
         const items = [];
         const levels = LRP.LEVELS.filter((l) => l.world === this.world);
@@ -632,6 +632,7 @@
 
     /* ----- vitória (resultado da fase) ----- */
     complete: {
+      inputDelay: 0.8,
       enter(res) { this.res = res; this.t = 0; UI.focus = 0; Sound.playMusic('menu'); },
       items(vw, vh, G) {
         const last = this.res.id === '5-2';
@@ -692,6 +693,7 @@
 
     /* ----- derrota ----- */
     gameover: {
+      inputDelay: 0.8,
       enter() { UI.focus = 0; this.t = 0; Sound.stopMusic(); Sound.sfx('gameover'); },
       items(vw, vh, G) {
         return [

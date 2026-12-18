@@ -413,7 +413,7 @@
       this.deathHandled = false; this.stompCombo = 0;
       for (const pl of this.platforms) pl.reset();
       this.projectiles = [];
-      if (this.def.boss && !this.bossDone) {
+      if (this.def.boss && !this.bossDone && !(this.boss && this.boss.dead)) {
         this.clearBossThreats();
         this.bossLock = false; this.spawnBoss();
         this.items = this.items.filter((i) => i.type !== 'fragment');
@@ -698,7 +698,8 @@
       g.globalCompositeOperation = 'source-over';
       g.clearRect(0, 0, c.width, c.height);
       g.fillStyle = 'rgba(5,2,14,0.94)'; g.fillRect(0, 0, c.width, c.height);
-      g.setTransform(scale, 0, 0, scale, ox * scale, oy * scale);
+      const k = scale * (c.width / Math.max(1, vw * scale)); // a camada de escuridão pode ter resolução menor
+      g.setTransform(k, 0, 0, k, ox * k, oy * k);
       g.globalCompositeOperation = 'destination-out';
       const light = (x, y, r) => {
         const gr = g.createRadialGradient(x, y, r * 0.15, x, y, r);

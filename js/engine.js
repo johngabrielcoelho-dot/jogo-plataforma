@@ -203,7 +203,8 @@
         const keys = BINDINGS[a];
         for (let i = 0; i < keys.length; i++) if (this.held.has(keys[i]) || this.just.has(keys[i])) { d = true; break; }
         d = d || !!pad[a] || !!touch[a];
-        this.pressed[a] = d && !this.prev[a];
+        // acumula até ser consumido: em monitores de 144/240 Hz há quadros sem passo de física
+        this.pressed[a] = this.pressed[a] || (d && !this.prev[a]);
         this.down[a] = d;
         this.prev[a] = d;
       }

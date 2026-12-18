@@ -59,7 +59,8 @@
       this.canvas.style.top = Math.round((h - ch) / 2) + 'px';
       this.canvas.width = Math.round(w * this.dpr); this.canvas.height = Math.round(ch * this.dpr);
       this.pxScale = this.scale * this.dpr;
-      this.darkCanvas.width = this.canvas.width; this.darkCanvas.height = this.canvas.height;
+      // escuridão das fases sombrias em meia resolução (luzes são suaves; poupa GPU em telas 4K)
+      this.darkCanvas.width = Math.ceil(this.canvas.width / 2); this.darkCanvas.height = Math.ceil(this.canvas.height / 2);
       Input.viewW = this.viewW; Input.viewH = this.viewH;
       this.ctx.imageSmoothingEnabled = true;
     },
@@ -234,7 +235,8 @@
         if (s.update) s.update(dt, this);
         if (this.screen === s && !this.fade) {
           UI.setItems(s.items ? s.items(this.viewW, this.viewH, this) : []);
-          if (!s.noMenuKeys) UI.handleMenuInput(s);
+          // telas de resultado ignoram teclas por um instante (evita pular o resumo apertando pulo)
+          if (!s.noMenuKeys && !(s.inputDelay && s.t < s.inputDelay)) UI.handleMenuInput(s);
         }
       }
       Input.consume();

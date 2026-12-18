@@ -90,7 +90,11 @@
       }
       // plataforma em movimento carrega o herói
       if (this.platform && this.onGround && this.state !== 'climb') {
-        this.x += this.platform.dx; this.y += this.platform.dy;
+        const ox = this.x, oy = this.y;
+        this.x += this.platform.dx;
+        if (L.rectHitsSolid({ x: this.x, y: this.y + 1, w: this.w, h: this.h - 2 })) this.x = ox;
+        this.y += this.platform.dy;
+        if (L.rectHitsSolid({ x: this.x + 1, y: this.y, w: this.w - 2, h: this.h - 1 })) this.y = oy;
         this.prevBottom = this.y + this.h;
       }
       this.energy = Math.min(Save.maxEnergy(), this.energy + 7 * dt);
@@ -317,6 +321,7 @@
       if (kind === 'liquid') { Sound.sfx('splash'); L.splash(this.cx, this.y + this.h); }
       else Sound.sfx('hurt');
       this.hp -= 1; L.damageTaken = true;
+      if (L.boss && L.boss.active) L.boss.playerHit = true;
       if (this.hp <= 0) { this.die(); return; }
       this.respawnAt(this.safe.x, this.safe.y);
       this.invuln = 1.6; this.flashT = 0.1;

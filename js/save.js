@@ -61,7 +61,7 @@
   }
 
   const ACH = [
-    { id: 'first', name: 'Primeiros Passos', desc: 'Conclua a fase 1-1.' },
+    { id: 'first', name: 'Primeiros Passos', desc: 'Conclua sua primeira fase.' },
     { id: 'djump', name: 'Asas do Vento', desc: 'Desperte o Pulo Duplo.' },
     { id: 'coins100', name: 'Bolsa Tilintante', desc: 'Junte 100 moedas no total.' },
     { id: 'coins1000', name: 'Tesouro Real', desc: 'Junte 1000 moedas no total.' },
